@@ -54,6 +54,7 @@ $msg = "SorSU VDES Gate Alert: {$sname} (ID: {$sid}) recorded {$dir} at " . date
 $sent = [];
 $errors = [];
 
+$psids = [];
 foreach ($psids as $pid) {
     $pid = trim((string)$pid);
     if ($pid === '') continue;

@@ -38,13 +38,10 @@ function getDB() {
             UNIQUE(student_id, email)
         );
         INSERT OR IGNORE INTO students (student_id, full_name, parent_psid, parent_email) VALUES
-            ('24194000', 'Paul', '30063940336536529', ''),
-            ('24000001', 'John Paul Esco', '30063940336536529', ''),
-            ('24000002', 'Maria Clara Santos', '30063940336536529', '');
-        INSERT OR IGNORE INTO parent_registrations (student_id, psid) VALUES
-            ('24194000', '30063940336536529'),
-            ('24000001', '30063940336536529'),
-            ('24000002', '30063940336536529');
+            ('24194000', 'Paul', '', ''),
+            ('24000001', 'John Paul Esco', '', ''),
+            ('24000002', 'Maria Clara Santos', '', '');
+        
     ");
     return $db;
 }

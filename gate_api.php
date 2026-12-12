@@ -17,14 +17,18 @@ $dir = strtoupper(trim((string)($in['direction'] ?? $in['status'] ?? $_GET['dire
 if (!in_array($dir, ['ENTRY', 'EXIT'], true)) $dir = 'ENTRY';
 if ($sid === '') { http_response_code(400); echo json_encode(['ok' => false, 'error' => 'student_id required']); exit; }
 
-$pdo->prepare("INSERT INTO gate_logs (student_id, direction) VALUES (:s, :d)")->execute([':s' => $sid, ':d' => $dir]);
-$st = $pdo->prepare("SELECT name FROM students WHERE student_id = :s LIMIT 1");
+$pdo->prepare("INSERT INTO attendance_logs (student_id, direction) VALUES (:s, :d)")->execute([':s' => $sid, ':d' => $dir]);
+$st = $pdo->prepare("SELECT full_name, parent_psid FROM students WHERE student_id = :s LIMIT 1");
 $st->execute([':s' => $sid]);
-$sname = ($st->fetchColumn() ?: ("Student #" . $sid));
+$row = $st->fetch() ?: [];
+$sname = trim((string)($row['full_name'] ?? '')) ?: ("Student #" . $sid);
 
 $ps = $pdo->prepare("SELECT DISTINCT psid FROM parent_registrations WHERE student_id = :s AND psid != ''");
 $ps->execute([':s' => $sid]);
 $psids = $ps->fetchAll(PDO::FETCH_COLUMN);
+if (!empty($row['parent_psid']) && !in_array($row['parent_psid'], $psids, true)) {
+    $psids[] = $row['parent_psid'];
+}
 
 $msg = "SorSU VDES Gate Alert: {$sname} (ID: {$sid}) recorded {$dir} at " . date('M d, Y h:i A') . ".";
 $sent = [];

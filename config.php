@@ -10,8 +10,16 @@ function getDB() {
     $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $db->exec("
         CREATE TABLE IF NOT EXISTS students (
-            student_id TEXT PRIMARY KEY,
-            name TEXT NOT NULL
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id TEXT UNIQUE NOT NULL,
+            full_name TEXT NOT NULL,
+            parent_psid TEXT DEFAULT ''
+        );
+        CREATE TABLE IF NOT EXISTS attendance_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id TEXT NOT NULL,
+            direction TEXT NOT NULL,
+            timestamp TEXT DEFAULT (datetime('now', 'localtime'))
         );
         CREATE TABLE IF NOT EXISTS parent_registrations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -20,12 +28,11 @@ function getDB() {
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             UNIQUE(student_id, psid)
         );
-        CREATE TABLE IF NOT EXISTS gate_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            student_id TEXT NOT NULL,
-            direction TEXT NOT NULL,
-            scanned_at TEXT DEFAULT CURRENT_TIMESTAMP
-        );
+        INSERT OR IGNORE INTO students (student_id, full_name, parent_psid) VALUES
+            ('24000001', 'John Paul Esco', '30063940336536529'),
+            ('24000002', 'Maria Clara Santos', '');
+        INSERT OR IGNORE INTO parent_registrations (student_id, psid) VALUES
+            ('24000001', '30063940336536529');
     ");
     return $db;
 }

@@ -1,7 +1,6 @@
 <?php
-require_once "config.php";
-$db = new PDO("sqlite:" . DB_PATH);
-$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+require_once __DIR__ . "/config.php";
+$db = getDB();
 $students = $db->query("SELECT * FROM students ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC);
 $logs = $db->query("SELECT a.*, s.full_name FROM attendance_logs a LEFT JOIN students s ON a.student_id = s.student_id ORDER BY a.id DESC LIMIT 30")->fetchAll(PDO::FETCH_ASSOC);
 ?>
@@ -26,8 +25,8 @@ $logs = $db->query("SELECT a.*, s.full_name FROM attendance_logs a LEFT JOIN stu
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; }
     th { color: #64748b; font-size: 0.78rem; text-transform: uppercase; background: #f1f5f9; }
     .badge { padding: 4px 8px; border-radius: 6px; font-weight: bold; font-size: 0.78rem; }
-    .in { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-    .out { background: #fef2f2; color: #800000; border: 1px solid #fecaca; }
+    .in, .entry { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .out, .exit { background: #fef2f2; color: #800000; border: 1px solid #fecaca; }
   </style>
 </head>
 <body>
@@ -48,7 +47,7 @@ $logs = $db->query("SELECT a.*, s.full_name FROM attendance_logs a LEFT JOIN stu
           <td><strong><?= htmlspecialchars($row["full_name"] ?? "Unknown") ?></strong></td>
           <td><?= htmlspecialchars($row["student_id"]) ?></td>
           <td><span class="badge <?= strtolower($row["direction"]) ?>"><?= htmlspecialchars($row["direction"]) ?></span></td>
-          <td><?= htmlspecialchars($row["timestamp"] ?? $row["scanned_at"] ?? "") ?></td>
+          <td><?= htmlspecialchars($row["timestamp"] ?? "") ?></td>
         </tr>
         <?php endforeach; ?>
         <?php if (empty($logs)): ?>
@@ -64,7 +63,7 @@ $logs = $db->query("SELECT a.*, s.full_name FROM attendance_logs a LEFT JOIN stu
         <tr>
           <td><?= htmlspecialchars($st["student_id"]) ?></td>
           <td><strong><?= htmlspecialchars($st["full_name"]) ?></strong></td>
-          <td><?= ($st["parent_psid"] && $st["parent_psid"] !== "TEST_PSID") ? "✅ Yes" : "⏳ Test Only" ?></td>
+          <td><?= (!empty($st["parent_psid"]) && $st["parent_psid"] !== "TEST_PSID") ? "✅ Yes" : "⏳ Test Only" ?></td>
         </tr>
         <?php endforeach; ?>
       </table>

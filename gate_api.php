@@ -13,9 +13,22 @@ try {
 $in = json_decode(file_get_contents('php://input'), true);
 if (!is_array($in) || empty($in)) $in = $_POST;
 $sid = trim((string)($in['student_id'] ?? $_GET['student_id'] ?? ''));
-$dir = strtoupper(trim((string)($in['direction'] ?? $in['status'] ?? $_GET['direction'] ?? 'ENTRY')));
-if (!in_array($dir, ['ENTRY', 'EXIT'], true)) $dir = 'ENTRY';
-if ($sid === '') { http_response_code(400); echo json_encode(['ok' => false, 'error' => 'student_id required']); exit; }
+$rawDir = strtoupper(trim((string)($in['direction'] ?? $in['status'] ?? $_GET['direction'] ?? 'AUTO')));
+
+if ($sid === '') {
+    http_response_code(400);
+    echo json_encode(['ok' => false, 'error' => 'student_id required']);
+    exit;
+}
+
+if (in_array($rawDir, ['ENTRY', 'EXIT'], true)) {
+    $dir = $rawDir;
+} else {
+    $last = $pdo->prepare("SELECT direction FROM attendance_logs WHERE student_id = :s ORDER BY id DESC LIMIT 1");
+    $last->execute([':s' => $sid]);
+    $prev = strtoupper((string)$last->fetchColumn());
+    $dir = ($prev === 'ENTRY') ? 'EXIT' : 'ENTRY';
+}
 
 $pdo->prepare("INSERT INTO attendance_logs (student_id, direction) VALUES (:s, :d)")->execute([':s' => $sid, ':d' => $dir]);
 $st = $pdo->prepare("SELECT full_name, parent_psid FROM students WHERE student_id = :s LIMIT 1");

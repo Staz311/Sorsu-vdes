@@ -1,7 +1,7 @@
 <?php
 define("DB_PATH", "/tmp/vdes.db");
 define("VERIFY_TOKEN", "vdes_secret_2026");
-define("GAS_EMAIL_URL", "https://script.google.com/macros/s/AKfycbxE2y4zcfPq_zNijNB7m0QJIdkrWkf2EAqiI0w9HuEXnqBMBp-BvupR6wL8JQ0HykU/exec");
+define("GAS_EMAIL_URL", "https://script.google.com/macros/s/AKfycbxQjoCaxWuoHFN_nvKvC8WSNuSQZxGJ2-vDyxUBs4Zrva7vFA7osfKnHyTdWF7nBzHE/exec");
 define("PAGE_ACCESS_TOKEN", "EAAVGfhloOo8BTMmTZCs1ysOPV9vgacsFezSVR9Ee8ZA5wueJ5PVo36cndfznr6FTOr4qBA3HEQNzzuLYiJke4yiJ89ulHZAvd6IdZBenvSndkAbOC3uZCMgjOfHEFvCDY09OUj07NtYVFrso2lpHqcQpSnQ71t7jD5VH13WTXGawCot7aCf6RR2QZC3ZAxdZCC1EwMiSwQZDZD");
 define("META_PAGE_TOKEN", PAGE_ACCESS_TOKEN);
 

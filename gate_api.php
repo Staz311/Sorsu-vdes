@@ -65,13 +65,24 @@ foreach ($psids as $pid) {
     }
 }
 
+$emailResult = null;
+$emailsSent = 0;
+if (!empty($emails)) {
+    $emailResult = sendEmailAlerts($emails, $sname, $dir, $msg);
+    if (($emailResult['code'] ?? 0) >= 200 && ($emailResult['code'] ?? 0) < 300) {
+        $emailsSent = count($emails);
+    } else {
+        $errors[] = ['email_batch' => $emails, 'result' => $emailResult];
+    }
+}
+
 echo json_encode([
     'ok' => true,
     'student_id' => $sid,
     'student_name' => $sname,
     'direction' => $dir,
-    'alerts_sent' => count($sent) + count($emails),
+    'alerts_sent' => count($sent) + $emailsSent,
     'sent_to' => $sent,
-    'emails' => $emails,
+    'emails_sent_to' => $emails,
     'errors' => $errors
 ]);

@@ -1,6 +1,7 @@
 <?php
 define("DB_PATH", "/tmp/vdes.db");
 define("VERIFY_TOKEN", "vdes_secret_2026");
+define("GAS_EMAIL_URL", "https://script.google.com/macros/s/AKfycbxE2y4zcfPq_zNijNB7m0QJIdkrWkf2EAqiI0w9HuEXnqBMBp-BvupR6wL8JQ0HykU/exec");
 define("PAGE_ACCESS_TOKEN", "EAAVGfhloOo8BTMmTZCs1ysOPV9vgacsFezSVR9Ee8ZA5wueJ5PVo36cndfznr6FTOr4qBA3HEQNzzuLYiJke4yiJ89ulHZAvd6IdZBenvSndkAbOC3uZCMgjOfHEFvCDY09OUj07NtYVFrso2lpHqcQpSnQ71t7jD5VH13WTXGawCot7aCf6RR2QZC3ZAxdZCC1EwMiSwQZDZD");
 define("META_PAGE_TOKEN", PAGE_ACCESS_TOKEN);
 
@@ -59,6 +60,30 @@ function sendMessengerText($psid, $text) {
     curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
     curl_setopt($ch, CURLOPT_HTTPHEADER, ["Content-Type: application/json"]);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+    $resp = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    return ["code" => $code, "response" => $resp];
+}
+
+function sendEmailAlerts($emails, $studentName, $direction, $message) {
+    if (empty($emails) || !defined("GAS_EMAIL_URL") || GAS_EMAIL_URL === "") {
+        return ["code" => 0, "response" => "No emails or GAS URL"];
+    }
+    $payload = json_encode([
+        "token"        => VERIFY_TOKEN,
+        "emails"       => array_values(array_unique($emails)),
+        "student_name" => (string)$studentName,
+        "direction"    => (string)$direction,
+        "message"      => (string)$message
+    ]);
+    $ch = curl_init(GAS_EMAIL_URL);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ["Content-Type: application/json"]);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
     curl_setopt($ch, CURLOPT_TIMEOUT, 15);
     $resp = curl_exec($ch);
     $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);

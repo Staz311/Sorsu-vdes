@@ -13,7 +13,8 @@ function getDB() {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             student_id TEXT UNIQUE NOT NULL,
             full_name TEXT NOT NULL,
-            parent_psid TEXT DEFAULT ''
+            parent_psid TEXT DEFAULT '',
+            parent_email TEXT DEFAULT ''
         );
         CREATE TABLE IF NOT EXISTS attendance_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -28,11 +29,21 @@ function getDB() {
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             UNIQUE(student_id, psid)
         );
-        INSERT OR IGNORE INTO students (student_id, full_name, parent_psid) VALUES
-            ('24000001', 'John Paul Esco', '30063940336536529'),
-            ('24000002', 'Maria Clara Santos', '');
+        CREATE TABLE IF NOT EXISTS email_registrations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id TEXT NOT NULL,
+            email TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(student_id, email)
+        );
+        INSERT OR IGNORE INTO students (student_id, full_name, parent_psid, parent_email) VALUES
+            ('24194000', 'Paul', '30063940336536529', ''),
+            ('24000001', 'John Paul Esco', '30063940336536529', ''),
+            ('24000002', 'Maria Clara Santos', '30063940336536529', '');
         INSERT OR IGNORE INTO parent_registrations (student_id, psid) VALUES
-            ('24000001', '30063940336536529');
+            ('24194000', '30063940336536529'),
+            ('24000001', '30063940336536529'),
+            ('24000002', '30063940336536529');
     ");
     return $db;
 }

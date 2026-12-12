@@ -31,7 +31,7 @@ if (in_array($rawDir, ['ENTRY', 'EXIT'], true)) {
 }
 
 $pdo->prepare("INSERT INTO attendance_logs (student_id, direction) VALUES (:s, :d)")->execute([':s' => $sid, ':d' => $dir]);
-$st = $pdo->prepare("SELECT full_name, parent_psid FROM students WHERE student_id = :s LIMIT 1");
+$st = $pdo->prepare("SELECT full_name, parent_psid, parent_email FROM students WHERE student_id = :s LIMIT 1");
 $st->execute([':s' => $sid]);
 $row = $st->fetch() ?: [];
 $sname = trim((string)($row['full_name'] ?? '')) ?: ("Student #" . $sid);
@@ -41,6 +41,13 @@ $ps->execute([':s' => $sid]);
 $psids = $ps->fetchAll(PDO::FETCH_COLUMN);
 if (!empty($row['parent_psid']) && !in_array($row['parent_psid'], $psids, true)) {
     $psids[] = $row['parent_psid'];
+}
+
+$em = $pdo->prepare("SELECT DISTINCT email FROM email_registrations WHERE student_id = :s AND email != ''");
+$em->execute([':s' => $sid]);
+$emails = $em->fetchAll(PDO::FETCH_COLUMN);
+if (!empty($row['parent_email']) && !in_array($row['parent_email'], $emails, true)) {
+    $emails[] = $row['parent_email'];
 }
 
 $msg = "SorSU VDES Gate Alert: {$sname} (ID: {$sid}) recorded {$dir} at " . date('M d, Y h:i A') . ".";
@@ -58,4 +65,13 @@ foreach ($psids as $pid) {
     }
 }
 
-echo json_encode(['ok' => true, 'student_id' => $sid, 'student_name' => $sname, 'direction' => $dir, 'alerts_sent' => count($sent), 'sent_to' => $sent, 'errors' => $errors]);
+echo json_encode([
+    'ok' => true,
+    'student_id' => $sid,
+    'student_name' => $sname,
+    'direction' => $dir,
+    'alerts_sent' => count($sent) + count($emails),
+    'sent_to' => $sent,
+    'emails' => $emails,
+    'errors' => $errors
+]);

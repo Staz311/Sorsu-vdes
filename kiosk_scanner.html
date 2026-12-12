@@ -39,12 +39,12 @@
       <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 8px; font-weight: 600;">Student ID Number</div>
       <input type="text" id="student-id" value="24000001" placeholder="Enter Student ID">
       <div class="btn-row">
-        <button type="button" id="btn-in" onclick="triggerScan('IN')">✅ GATE IN</button>
-        <button type="button" id="btn-out" onclick="triggerScan('OUT')">🚪 GATE OUT</button>
+        <button type="button" id="btn-in" onclick="triggerScan('ENTRY')">✅ GATE IN</button>
+        <button type="button" id="btn-out" onclick="triggerScan('EXIT')">🚪 GATE OUT</button>
       </div>
     </div>
 
-    <div id="status">Ready — scan QR or tap Gate IN / OUT.</div>
+    <div id="status">Ready — scan barcode/QR or tap Gate IN / OUT.</div>
     <div id="reader"></div>
   </div>
 
@@ -78,8 +78,14 @@
         const data = await res.json();
         beep();
         if (data.ok === true || data.status === "success" || data.success) {
-          statusEl.textContent = `✅ ${dir}: ${data.student_name || studentId} (${data.alert_status || "LOGGED"})`;
-          statusEl.style.background = dir === "IN" ? "#15803d" : "#800000";
+          const finalDir = (data.direction || dir || "ENTRY").toUpperCase();
+          const isOut = finalDir === "EXIT" || finalDir === "OUT";
+          const label = isOut ? "OUT" : "IN";
+          const alertInfo = typeof data.alerts_sent === "number"
+            ? (data.alerts_sent > 0 ? `SENT (${data.alerts_sent})` : "NO PSID")
+            : (data.alert_status || "LOGGED");
+          statusEl.textContent = `✅ ${label}: ${data.student_name || studentId} (${alertInfo})`;
+          statusEl.style.background = isOut ? "#800000" : "#15803d";
           statusEl.style.color = "#ffffff";
         } else {
           statusEl.textContent = `⚠️ ${data.message || JSON.stringify(data)}`;
@@ -99,8 +105,10 @@
         const now = Date.now();
         if (now - lastScan < 3000) return;
         lastScan = now;
-        document.getElementById("student-id").value = decodedText;
-        triggerScan("IN", decodedText);
+        const cleanId = String(decodedText || "").trim();
+        if (!cleanId) return;
+        document.getElementById("student-id").value = cleanId;
+        triggerScan("AUTO", cleanId);
       }).catch(() => {});
     });
   </script>

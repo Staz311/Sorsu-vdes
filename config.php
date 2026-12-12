@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Asia/Manila');
 define("DB_PATH", "/tmp/vdes.db");
 define("VERIFY_TOKEN", "vdes_secret_2026");
 define("GAS_EMAIL_URL", "https://script.google.com/macros/s/AKfycbzhBDtvROnkWqNdP79EBhs7ZFhB8eWcJRxoDSX1Wy11y0lMQEaYZHKEqLTi9OJZsnKl/exec");

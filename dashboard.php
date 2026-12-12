@@ -58,12 +58,12 @@ $logs = $db->query("SELECT a.*, s.full_name FROM attendance_logs a LEFT JOIN stu
     <div class="card">
       <h3>Registered Students (<?= count($students) ?>)</h3>
       <table>
-        <tr><th>ID</th><th>Name</th><th>Messenger Linked</th></tr>
+        <tr><th>ID</th><th>Name</th><th>Parent Email</th></tr>
         <?php foreach ($students as $st): ?>
         <tr>
           <td><?= htmlspecialchars($st["student_id"]) ?></td>
           <td><strong><?= htmlspecialchars($st["full_name"]) ?></strong></td>
-          <td><?= (!empty($st["parent_psid"]) && $st["parent_psid"] !== "TEST_PSID") ? "✅ Yes" : "⏳ Test Only" ?></td>
+          <td><?= !empty($st["parent_email"]) ? "✅ " . htmlspecialchars($st["parent_email"]) : "⏳ Not Registered" ?></td>
         </tr>
         <?php endforeach; ?>
       </table>

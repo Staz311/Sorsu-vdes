@@ -11,7 +11,7 @@ if (!is_array($data)) {
 $token     = trim($data['token'] ?? '');
 $studentId = trim($data['student_id'] ?? $data['id'] ?? '');
 $fullName  = trim($data['full_name'] ?? $data['student_name'] ?? $data['name'] ?? 'Student');
-$email     = trim($data['parent_email'] ?? $data['email'] ?? '');
+$email     = trim($data['email'] ?? $data['parent_email'] ?? '');
 
 if ($token !== '' && defined('GAS_TOKEN') && $token !== GAS_TOKEN) {
     http_response_code(403);

@@ -6,111 +6,247 @@
   <title>SorSU VDES Gate Kiosk</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: system-ui, sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding: 0; text-align: center; }
-    .header { background: linear-gradient(135deg, #6b0000 0%, #800000 100%); color: #fff; padding: 14px 16px; border-bottom: 4px solid #eab308; display: flex; justify-content: space-between; align-items: center; }
-    .header-title { text-align: left; }
-    .header-title h2 { margin: 0; font-size: 1.15rem; letter-spacing: 0.3px; }
-    .header-title span { font-size: 0.75rem; color: #fde047; font-weight: 600; text-transform: uppercase; }
-    .dash-btn { background: #eab308; color: #422006; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; }
-    .wrap { padding: 16px; max-width: 420px; margin: 0 auto; }
-    .card { padding: 16px; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 12px rgba(128,0,0,0.08); border-top: 3px solid #800000; margin-bottom: 14px; }
-    input { width: 100%; padding: 12px; border-radius: 8px; border: 2px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 1.15rem; font-weight: bold; text-align: center; margin-bottom: 12px; }
-    input:focus { outline: none; border-color: #800000; }
-    .btn-row { display: flex; gap: 10px; }
-    button { flex: 1; padding: 14px; border: none; border-radius: 10px; font-weight: bold; font-size: 0.95rem; cursor: pointer; touch-action: manipulation; }
-    button:active { transform: scale(0.97); }
-    #btn-in { background: #15803d; color: white; }
-    #btn-out { background: #800000; color: #fde047; border: 1px solid #eab308; }
-    #status { margin-bottom: 14px; padding: 14px; border-radius: 10px; font-weight: bold; background: #ffffff; border: 1px solid #e2e8f0; color: #334155; }
-    #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #1e293b; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      background: linear-gradient(135deg, #6b0000 0%, #800000 100%);
+      color: #fff;
+      padding: 16px 20px;
+      border-bottom: 4px solid #eab308;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header-title span {
+      font-size: 0.78rem;
+      color: #fde047;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .header-title h1 {
+      margin: 2px 0 0;
+      font-size: 1.25rem;
+    }
+    .nav-btn {
+      background: #eab308;
+      color: #422006;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.85rem;
+    }
+    .main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .kiosk-card {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 25px rgba(128, 0, 0, 0.12);
+      border-top: 5px solid #800000;
+      text-align: center;
+    }
+    .clock {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 14px;
+    }
+    .prompt-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #800000;
+      margin: 0 0 6px;
+    }
+    .prompt-sub {
+      font-size: 0.92rem;
+      color: #475569;
+      margin: 0 0 20px;
+    }
+    .scan-input {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.35rem;
+      font-weight: bold;
+      text-align: center;
+      border: 3px solid #800000;
+      border-radius: 12px;
+      background: #fffbeb;
+      color: #1e293b;
+      outline: none;
+    }
+    .scan-input:focus {
+      border-color: #eab308;
+      box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.35);
+    }
+    .status-box {
+      margin-top: 20px;
+      padding: 18px 16px;
+      border-radius: 12px;
+      display: none;
+    }
+    .status-entry {
+      display: block;
+      background: #dcfce7;
+      border: 2px solid #22c55e;
+      color: #14532d;
+    }
+    .status-exit {
+      display: block;
+      background: #fef2f2;
+      border: 2px solid #dc2626;
+      color: #7f1d1d;
+    }
+    .status-error {
+      display: block;
+      background: #fee2e2;
+      border: 2px solid #b91c1c;
+      color: #7f1d1d;
+    }
+    .status-badge {
+      display: inline-block;
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .status-detail {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .status-meta {
+      font-size: 0.85rem;
+      margin-top: 4px;
+      opacity: 0.85;
+    }
   </style>
 </head>
 <body>
   <div class="header">
     <div class="header-title">
       <span>Sorsogon State University</span>
-      <h2>🏫 VDES Gate Kiosk</h2>
+      <h1>📡 VDES Gate Kiosk</h1>
     </div>
-    <a href="dashboard.php" class="dash-btn">📊 Dashboard</a>
+    <a href="dashboard.php" class="nav-btn">📊 Monitor</a>
   </div>
 
-  <div class="wrap">
-    <div class="card">
-      <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 8px; font-weight: 600;">Student ID Number</div>
-      <input type="text" id="student-id" value="24000001" placeholder="Enter Student ID">
-      <div class="btn-row">
-        <button type="button" id="btn-in" onclick="triggerScan('ENTRY')">✅ GATE IN</button>
-        <button type="button" id="btn-out" onclick="triggerScan('EXIT')">🚪 GATE OUT</button>
+  <div class="main">
+    <div class="kiosk-card">
+      <div class="clock" id="liveClock">Loading time...</div>
+      <h2 class="prompt-title">Tap ID Barcode to Scanner</h2>
+      <p class="prompt-sub">1st Scan = GATE IN (Entry) &bull; 2nd Scan = GATE OUT (Exit)</p>
+
+      <form id="kioskForm" autocomplete="off">
+        <input type="text" id="kioskInput" class="scan-input" placeholder="Ready for QR26 scanner..." autofocus required>
+      </form>
+
+      <div id="statusBox" class="status-box">
+        <div id="statusBadge" class="status-badge"></div>
+        <div id="statusDetail" class="status-detail"></div>
+        <div id="statusMeta" class="status-meta"></div>
       </div>
     </div>
-
-    <div id="status">Ready — scan barcode/QR or tap Gate IN / OUT.</div>
-    <div id="reader"></div>
   </div>
 
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
   <script>
-    let lastScan = 0;
-    function beep() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.15);
-      } catch (e) {}
+    const kioskInput = document.getElementById('kioskInput');
+    const kioskForm = document.getElementById('kioskForm');
+    const statusBox = document.getElementById('statusBox');
+    const statusBadge = document.getElementById('statusBadge');
+    const statusDetail = document.getElementById('statusDetail');
+    const statusMeta = document.getElementById('statusMeta');
+    let busy = false;
+    let clearTimer = null;
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveClock').textContent = now.toLocaleString('en-PH', {
+        timeZone: 'Asia/Manila',
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
     }
-    async function triggerScan(dir, scannedId) {
-      const studentId = (scannedId || document.getElementById("student-id").value).trim();
-      const statusEl = document.getElementById("status");
-      if (!studentId) return;
-      statusEl.textContent = `Processing ${studentId} (${dir})...`;
-      statusEl.style.background = "#fef9c3";
-      statusEl.style.color = "#854d0e";
-      try {
-        const res = await fetch("gate_api.php", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ student_id: studentId, direction: dir })
-        });
-        const data = await res.json();
-        beep();
-        if (data.ok === true || data.status === "success" || data.success) {
-          const finalDir = (data.direction || dir || "ENTRY").toUpperCase();
-          const isOut = finalDir === "EXIT" || finalDir === "OUT";
-          const label = isOut ? "OUT" : "IN";
-          const alertInfo = typeof data.alerts_sent === "number"
-            ? (data.alerts_sent > 0 ? `SENT (${data.alerts_sent})` : "NO PSID")
-            : (data.alert_status || "LOGGED");
-          statusEl.textContent = `✅ ${label}: ${data.student_name || studentId} (${alertInfo})`;
-          statusEl.style.background = isOut ? "#800000" : "#15803d";
-          statusEl.style.color = "#ffffff";
-        } else {
-          statusEl.textContent = `⚠️ ${data.message || JSON.stringify(data)}`;
-          statusEl.style.background = "#b91c1c";
-          statusEl.style.color = "#ffffff";
-        }
-      } catch (err) {
-        statusEl.textContent = `❌ Error: ${err.message}`;
-        statusEl.style.background = "#b91c1c";
-        statusEl.style.color = "#ffffff";
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function keepFocus() {
+      if (document.activeElement !== kioskInput) {
+        kioskInput.focus();
       }
     }
-    window.addEventListener("load", () => {
-      if (typeof Html5Qrcode === "undefined") return;
-      const scanner = new Html5Qrcode("reader");
-      scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 220, height: 220 } }, (decodedText) => {
-        const now = Date.now();
-        if (now - lastScan < 3000) return;
-        lastScan = now;
-        const cleanId = String(decodedText || "").trim();
-        if (!cleanId) return;
-        document.getElementById("student-id").value = cleanId;
-        triggerScan("AUTO", cleanId);
-      }).catch(() => {});
+    window.addEventListener('load', keepFocus);
+    document.addEventListener('click', keepFocus);
+    setInterval(keepFocus, 1500);
+
+    kioskForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sid = kioskInput.value.trim();
+      if (!sid || busy) return;
+
+      busy = true;
+      kioskInput.value = '';
+      if (clearTimer) clearTimeout(clearTimer);
+
+      statusBox.className = 'status-box status-entry';
+      statusBadge.textContent = '⏳ SCANNING...';
+      statusDetail.textContent = `Checking ID ${sid}`;
+      statusMeta.textContent = '';
+
+      try {
+        const res = await fetch('gate_api.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ student_id: sid })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          const isEntry = data.direction === 'ENTRY';
+          statusBox.className = isEntry ? 'status-box status-entry' : 'status-box status-exit';
+          statusBadge.textContent = isEntry ? '✅ GATE IN (ENTRY)' : '🚪 GATE OUT (EXIT)';
+          statusDetail.textContent = `${data.student_name} (${data.student_id})`;
+          statusMeta.textContent = `Parent Email Alerts Sent: ${data.alerts_sent}`;
+        } else {
+          statusBox.className = 'status-box status-error';
+          statusBadge.textContent = '❌ SCAN ERROR';
+          statusDetail.textContent = data.error || 'Unable to record scan';
+          statusMeta.textContent = '';
+        }
+      } catch (err) {
+        statusBox.className = 'status-box status-error';
+        statusBadge.textContent = '❌ CONNECTION ERROR';
+        statusDetail.textContent = 'Could not reach gate_api.php';
+        statusMeta.textContent = '';
+      } finally {
+        busy = false;
+        keepFocus();
+        clearTimer = setTimeout(() => {
+          statusBox.className = 'status-box';
+        }, 5000);
+      }
     });
   </script>
 </body>
 </html>
+

@@ -2,7 +2,7 @@
 date_default_timezone_set('Asia/Manila');
 
 define('DB_PATH', '/tmp/vdes.db');
-define('GAS_EMAIL_URL', 'https://script.google.com/macros/s/AKfycbzhBDtvROnkWqNdP79EBhs7ZFhB8eWcJRxoDSX1Wy11y0lMQEaYZHKEqLTi9OJZsnKl/exec');
+define('GAS_EMAIL_URL', 'https://script.google.com/macros/s/AKfycbxrQLxm7sOSsSvPe3cvhShQnwLAWGI_rKv1mAvuomLiOkBWjNN4Ey6pVRG9-K2cjpZ1/exec');
 define('GAS_TOKEN', 'vdes_secret_2026');
 
 function getDB() {

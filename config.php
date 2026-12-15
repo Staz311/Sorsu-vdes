@@ -2,9 +2,7 @@
 date_default_timezone_set('Asia/Manila');
 
 define('DB_PATH', '/tmp/vdes.db');
-define('GAS_EMAIL_URL', 'YOUR_GAS_WEB_APP_URL');
-    if (empty($emails) || strpos(GAS_EMAIL_URL, 'script.google.com') === false) {
-    $ch = curl_init(GAS_EMAIL_URL);
+define('GAS_EMAIL_URL', '');
 define('GAS_TOKEN', 'vdes_secret_2026');
 
 function getDB() {

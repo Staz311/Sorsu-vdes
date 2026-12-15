@@ -2,7 +2,6 @@
 require_once "config.php";
 $db = getDB();
 
-// One-click reset to clear dashboard data (students, logs, registrations)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['clear_all'])) {
     $db->exec("DELETE FROM attendance_logs");
     $db->exec("DELETE FROM email_registrations");
@@ -11,11 +10,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['clear_all'])) {
     exit;
 }
 
-// Fetch live counts
 $totalStudents = (int)$db->query("SELECT COUNT(*) FROM students")->fetchColumn();
 $totalScans    = (int)$db->query("SELECT COUNT(*) FROM attendance_logs")->fetchColumn();
 
-// Calculate students currently inside (latest scan == ENTRY)
 $insideStmt = $db->query("
     SELECT s.student_id, s.full_name, a.timestamp
     FROM students s
@@ -30,7 +27,6 @@ $insideStmt = $db->query("
 $insideList  = $insideStmt->fetchAll();
 $insideCount = count($insideList);
 
-// Fetch recent gate logs
 $logsStmt = $db->query("
     SELECT a.id, a.student_id, COALESCE(s.full_name, 'Unregistered Student') AS full_name,
            a.direction, a.timestamp
@@ -41,7 +37,6 @@ $logsStmt = $db->query("
 ");
 $logs = $logsStmt->fetchAll();
 
-// Fetch registered students
 $studentsStmt = $db->query("
     SELECT s.student_id, s.full_name, s.parent_email
     FROM students s
@@ -94,9 +89,7 @@ $students = $studentsStmt->fetchAll();
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #334155; }
     th { color: #94a3b8; font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
-    .badge {
-      padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
-    }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .badge-in { background: #064e3b; color: #34d399; }
     .badge-out { background: #7f1d1d; color: #fca5a5; }
     .empty { color: #64748b; text-align: center; padding: 20px 0; font-size: 0.9rem; }

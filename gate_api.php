@@ -1,89 +1,99 @@
 <?php
-header('Content-Type: application/json');
-require_once __DIR__ . '/config.php';
+header("Content-Type: application/json");
+require_once "config.php";
 
-try {
-    $pdo = getDB();
-} catch (Throwable $e) {
-    http_response_code(500);
-    echo json_encode(['ok' => false, 'error' => 'DB connection failed: ' . $e->getMessage()]);
-    exit;
+$raw = file_get_contents("php://input");
+$data = json_decode($raw, true);
+if (!is_array($data)) {
+    $data = $_POST;
 }
 
-$in = json_decode(file_get_contents('php://input'), true);
-if (!is_array($in) || empty($in)) $in = $_POST;
-$sid = trim((string)($in['student_id'] ?? $_GET['student_id'] ?? ''));
-$rawDir = strtoupper(trim((string)($in['direction'] ?? $in['status'] ?? $_GET['direction'] ?? 'AUTO')));
+$student_id = trim((string)($data["student_id"] ?? ""));
+$dir_input  = strtoupper(trim((string)($data["direction"] ?? "AUTO")));
+$ts_input   = trim((string)($data["ts"] ?? ""));
 
-if ($sid === '') {
+if ($student_id === "") {
     http_response_code(400);
-    echo json_encode(['ok' => false, 'error' => 'student_id required']);
+    echo json_encode(["ok" => false, "error" => "Missing student_id"]);
     exit;
 }
 
-if (in_array($rawDir, ['ENTRY', 'EXIT'], true)) {
-    $dir = $rawDir;
+$db = getDB();
+
+// Look up student
+$stmt = $db->prepare("SELECT * FROM students WHERE student_id = ?");
+$stmt->execute([$student_id]);
+$student = $stmt->fetch();
+
+if (!$student) {
+    http_response_code(404);
+    echo json_encode(["ok" => false, "error" => "Student not found: " . $student_id]);
+    exit;
+}
+
+// Map ESP32 IN/OUT or web ENTRY/EXIT/AUTO
+if ($dir_input === "IN" || $dir_input === "ENTRY") {
+    $direction = "ENTRY";
+} elseif ($dir_input === "OUT" || $dir_input === "EXIT") {
+    $direction = "EXIT";
 } else {
-    $last = $pdo->prepare("SELECT direction FROM attendance_logs WHERE student_id = :s ORDER BY id DESC LIMIT 1");
-    $last->execute([':s' => $sid]);
-    $prev = strtoupper((string)$last->fetchColumn());
-    $dir = ($prev === 'ENTRY') ? 'EXIT' : 'ENTRY';
+    $lastStmt = $db->prepare("SELECT direction FROM attendance_logs WHERE student_id = ? ORDER BY id DESC LIMIT 1");
+    $lastStmt->execute([$student_id]);
+    $lastRow = $lastStmt->fetch();
+    $direction = ($lastRow && $lastRow["direction"] === "ENTRY") ? "EXIT" : "ENTRY";
 }
 
-$pdo->prepare("INSERT INTO attendance_logs (student_id, direction) VALUES (:s, :d)")->execute([':s' => $sid, ':d' => $dir]);
-$st = $pdo->prepare("SELECT full_name, parent_psid, parent_email FROM students WHERE student_id = :s LIMIT 1");
-$st->execute([':s' => $sid]);
-$row = $st->fetch() ?: [];
-$sname = trim((string)($row['full_name'] ?? '')) ?: ("Student #" . $sid);
-
-$ps = $pdo->prepare("SELECT DISTINCT psid FROM parent_registrations WHERE student_id = :s AND psid != ''");
-$ps->execute([':s' => $sid]);
-$psids = $ps->fetchAll(PDO::FETCH_COLUMN);
-if (!empty($row['parent_psid']) && !in_array($row['parent_psid'], $psids, true)) {
-    $psids[] = $row['parent_psid'];
-}
-
-$em = $pdo->prepare("SELECT DISTINCT email FROM email_registrations WHERE student_id = :s AND email != ''");
-$em->execute([':s' => $sid]);
-$emails = $em->fetchAll(PDO::FETCH_COLUMN);
-if (!empty($row['parent_email']) && !in_array($row['parent_email'], $emails, true)) {
-    $emails[] = $row['parent_email'];
-}
-
-$msg = "SorSU VDES Gate Alert: {$sname} (ID: {$sid}) recorded {$dir} at " . date('M d, Y h:i A') . ".";
-$sent = [];
-$errors = [];
-
-$psids = [];
-foreach ($psids as $pid) {
-    $pid = trim((string)$pid);
-    if ($pid === '') continue;
-    $res = sendMessengerText($pid, $msg);
-    if (($res['code'] ?? 0) >= 200 && ($res['code'] ?? 0) < 300) {
-        $sent[] = $pid;
-    } else {
-        $errors[] = ['psid' => $pid, 'result' => $res];
+// Convert ESP32 UTC timestamp to Asia/Manila if provided, otherwise use current Manila time
+$scan_time = date("Y-m-d H:i:s");
+if ($ts_input !== "" && strpos($ts_input, "uptime_") !== 0) {
+    $parsed = strtotime($ts_input);
+    if ($parsed !== false) {
+        $scan_time = date("Y-m-d H:i:s", $parsed);
     }
 }
 
-$emailResult = null;
-$emailsSent = 0;
+$ins = $db->prepare("INSERT INTO attendance_logs (student_id, direction, timestamp) VALUES (?, ?, ?)");
+$ins->execute([$student_id, $direction, $scan_time]);
+
+// Collect registered parent emails
+$emails = [];
+if (!empty($student["parent_email"])) {
+    $emails[] = trim($student["parent_email"]);
+}
+$eStmt = $db->prepare("SELECT email FROM email_registrations WHERE student_id = ?");
+$eStmt->execute([$student_id]);
+foreach ($eStmt->fetchAll() as $row) {
+    if (!empty($row["email"])) {
+        $emails[] = trim($row["email"]);
+    }
+}
+$emails = array_values(array_unique($emails));
+
+$status_text = ($direction === "ENTRY") ? "entered school" : "left school";
+$time_fmt    = date("g:i A", strtotime($scan_time));
+$date_fmt    = date("M j, Y", strtotime($scan_time));
+
+$msg = "🏫 GATE ALERT\n"
+     . "Student: {$student['full_name']} ({$student_id})\n"
+     . "Status: {$status_text}\n"
+     . "Location: Main Gate\n"
+     . "Time: {$time_fmt}\n"
+     . "Date: {$date_fmt}\n"
+     . "— VDES Gate System";
+
+$alerts_sent = 0;
 if (!empty($emails)) {
-    $emailResult = sendEmailAlerts($emails, $sname, $dir, $msg);
-    if (($emailResult['code'] ?? 0) >= 200 && ($emailResult['code'] ?? 0) < 300) {
-        $emailsSent = count($emails);
-    } else {
-        $errors[] = ['email_batch' => $emails, 'result' => $emailResult];
+    $mail_resp = sendEmailAlerts($emails, $student["full_name"], $direction, $msg);
+    if (($mail_resp["code"] ?? 0) === 200) {
+        $alerts_sent = count($emails);
     }
 }
 
 echo json_encode([
-    'ok' => true,
-    'student_id' => $sid,
-    'student_name' => $sname,
-    'direction' => $dir,
-    'alerts_sent' => count($sent) + $emailsSent,
-    'sent_to' => $sent,
-    'emails_sent_to' => $emails,
-    'errors' => $errors
+    "ok"          => true,
+    "student_id"  => $student_id,
+    "full_name"   => $student["full_name"],
+    "direction"   => $direction,
+    "timestamp"   => $scan_time,
+    "alerts_sent" => $alerts_sent
 ]);

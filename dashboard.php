@@ -1,4 +1,15 @@
-9SorSU VDES Gate Monitor</title>
+<?php
+require_once __DIR__ . "/config.php";
+$db = getDB();
+$students = $db->query("SELECT * FROM students ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC);
+$logs = $db->query("SELECT a.*, s.full_name FROM attendance_logs a LEFT JOIN students s ON a.student_id = s.student_id ORDER BY a.id DESC LIMIT 30")->fetchAll(PDO::FETCH_ASSOC);
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SorSU VDES Gate Monitor</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: system-ui, sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding: 0; }
@@ -80,7 +91,6 @@
     const scanResult = document.getElementById('scanResult');
     let isSubmitting = false;
 
-    // Keep cursor focused on the hardware scanner input box
     function keepFocus() {
       if (document.activeElement !== qrInput) {
         qrInput.focus();
@@ -89,7 +99,6 @@
     window.addEventListener('load', keepFocus);
     document.addEventListener('click', keepFocus);
 
-    // Auto-refresh page every 15s ONLY when user is not mid-scan
     setInterval(() => {
       if (!isSubmitting && qrInput.value.trim() === '') {
         window.location.reload();
@@ -135,4 +144,3 @@
   </script>
 </body>
 </html>
-

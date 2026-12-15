@@ -91,6 +91,9 @@ if (!empty($emails)) {
 
 echo json_encode([
     "ok"          => true,
+    "student_name" => $studentName ?? $fullName ?? "Student",
+    "full_name"    => $studentName ?? $fullName ?? "Student",
+    "name"         => $studentName ?? $fullName ?? "Student",
     "student_id"  => $student_id,
     "full_name"   => $student["full_name"],
     "direction"   => $direction,

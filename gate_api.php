@@ -79,7 +79,12 @@ try {
         'full_name'    => $studentName,
         'name'         => $studentName,
         'direction'    => $direction,
-        'emails_sent'  => $emailsSent
+        'emails_sent'        => $emailsSent,
+        'email_alerts_sent'  => $emailsSent,
+        'alerts_sent'        => $emailsSent,
+        'parent_alerts_sent' => $emailsSent,
+        'notified_count'     => $emailsSent,
+        'alert_count'        => $emailsSent
     ]);
 } catch (Exception $e) {
     http_response_code(500);

@@ -226,7 +226,7 @@
           statusBox.className = isEntry ? 'status-box status-entry' : 'status-box status-exit';
           statusBadge.textContent = isEntry ? '✅ GATE IN (ENTRY)' : '🚪 GATE OUT (EXIT)';
           statusDetail.textContent = `${data.student_name} (${data.student_id})`;
-          statusMeta.textContent = `Parent Email Alerts Sent: ${data.alerts_sent}`;
+          statusMeta.textContent = `Parent Email Alerts Sent: ${(data.alerts_sent ?? data.emails_sent ?? 0)}`;
         } else {
           statusBox.className = 'status-box status-error';
           statusBadge.textContent = '❌ SCAN ERROR';
